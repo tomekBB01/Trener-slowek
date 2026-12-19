@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#214e5f" />
+  <meta name="description" content="Trener słówek angielskich: fiszki, skojarzenia, zdjęcia i quiz." />
+  <title>Trener Słówek — Górski</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Trener Słówek" />
+  <style>
+    :root {
+      --bg: #eef3f1;
+      --bg-top: #cfe0ea;
+      --card: rgba(255, 255, 255, 0.94);
+      --text: #182724;
+      --muted: #526964;
+      --border: rgba(45, 79, 71, 0.14);
+      --blue: #2f6f8f;
+      --green: #2d6a4f;
+      --orange: #c96f32;
+      --red: #b5453b;
+      --shadow: 0 8px 24px rgba(24, 39, 36, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1b19;
+        --bg-top: #182c36;
+        --card: rgba(24, 39, 36, 0.92);
+        --text: #edf4f2;
+        --muted: #98b0ab;
+        --border: rgba(152, 176, 171, 0.18);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 300px, var(--bg) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .mountain-bg {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 150px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--green);
+      font-size: 22px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .pill-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--green);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .alpine-hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #214e5f 0%, #2d6a4f 68%, #1d3c34 100%);
+      color: #f4f9f7;
+      padding: 18px 16px 24px;
+      box-shadow: 0 10px 24px rgba(24, 39, 36, 0.16);
+    }
+
+    .alpine-hero svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 64px;
+      pointer-events: none;
+    }
+
+    .alpine-hero h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .alpine-hero p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.92;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .progress-header span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2d6a4f, #40916c, #74c69d);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .due-text {
+      font-size: 13px;
+      color: var(--orange);
+      font-weight: 600;
+    }
+
+    .due-text.done {
+      color: var(--green);
+    }
+
+    .mode-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .mode-info {
+      flex: 1;
+    }
+
+    .mode-info h3 {
+      margin: 0 0 2px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mode-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 22px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Simple Flashcard */
+    .flashcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .flashcard.revealed {
+      border: 2px solid rgba(45, 106, 79, 0.35);
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card-word {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.18;
+      word-break: break-word;
+    }
+
+    .card-translation {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .pron-btn {
+      background: rgba(47, 111, 143, 0.12);
+      color: var(--blue);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .assoc-box {
+      width: 100%;
+      background: var(--bg);
+      border-left: 4px solid var(--green);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .assoc-box strong {
+      display: block;
+      font-size: 12px;
+      color: var(--green);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .example-text {
+      font-size: 14px;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .rate-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 4px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .rate-btn small {
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+
+    .hint-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Word list */
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .word-item:last-child {
+      border-bottom: none;
+    }
+
+    .word-item strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .word-item span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .word-item small {
+      display: block;
+      font-size: 12px;
+      color: var(--green);
+      margin-top: 3px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-btn {
+      background: rgba(47, 111, 143, 0.14);
+      color: var(--blue);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .del-btn {
+      background: rgba(181, 69, 59, 0.14);
+      color: var(--red);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #2d6a4f, #214e5f);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 27, 25, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg);
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+  
+    .quiz-word { font-size: 30px; font-weight: 800; text-align: center; padding: 22px 14px; }
+    .quiz-options { display: flex; flex-direction: column; gap: 9px; }
+    .quiz-opt {
+      background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; font-size: 16px; font-weight: 600; color: var(--text);
+      text-align: left; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .quiz-opt.correct { background: rgba(45, 106, 79, 0.20); border-color: var(--green); }
+    .quiz-opt.wrong { background: rgba(181, 69, 59, 0.18); border-color: var(--red); }
+
+  
+    .assoc-photo {
+      width: 100%;
+      height: 156px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: block;
+    }
+    .assoc-photo-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+  </style>
+</head>
+<body>
+  <svg class="mountain-bg" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,220 L0,150 L140,70 L280,145 L450,45 L620,135 L780,60 L960,140 L1100,85 L1200,130 L1200,220 Z" fill="#2f6f8f" opacity="0.35"/>
+    <path d="M0,220 L0,175 L190,105 L360,170 L540,95 L740,165 L910,100 L1080,165 L1200,140 L1200,220 Z" fill="#2d6a4f" opacity="0.55"/>
+    <path d="M0,220 L0,190 L240,145 L430,195 L680,135 L920,190 L1200,155 L1200,220 Z" fill="#1d3c34" opacity="0.75"/>
+  </svg>
+
+  <div class="app">
+    <!-- HOME -->
+    <div id="view-home" class="view active">
+      <header>
+        <h1>⛰️ Trener Słówek</h1>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openImport()" title="Dodaj słówka">⊕</button>
+        </div>
+      </header>
+
+      <div class="alpine-hero">
+        <h2>Prosta nauka przez skojarzenia</h2>
+        <p>Powtórki z oceną trudności, wymowa i własne skojarzenia.</p>
+        <svg viewBox="0 0 500 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,90 L0,60 L75,28 L155,64 L245,14 L340,62 L415,32 L500,58 L500,90 Z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M0,90 L0,72 L110,44 L210,76 L320,38 L430,72 L500,52 L500,90 Z" fill="rgba(15,27,25,0.22)"/>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="progress-header">
+          <div>Postęp</div>
+          <span id="learned-text">0 / 0 opanowanych</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="due-text" id="due-text">0 do powtórki dzisiaj</div>
+      </div>
+
+      <button class="mode-card" onclick="openMode('review')">
+        <div class="mode-icon" style="background: var(--green);">🔁</div>
+        <div class="mode-info">
+          <h3>Powtórka (oceń trudność)</h3>
+          <p>Fiszka, wymowa, skojarzenie + Powtórz / Trudne / Dobrze / Łatwe</p>
+        </div>
+        <div class="chevron">›</div>
+      </button>
+
+      <button class="mode-card" onclick="openMode('assoc')">
+        <div class="mode-icon" style="background: var(--blue);">💡</div>
+        <div class="mode-info">
+          <h3>Skojarzenia</h3>
+          <p>Proste podpowiedzi dźwiękowe i obrazowe do każdego słówka</p>
+        </div>
+        <div class="chevron">›</div>
+      </button>
+
+      <button class="mode-card" onclick="openMode('quiz')">
+        <div class="mode-icon" style="background: #5b627f;">✅</div>
+        <div class="mode-info">
+          <h3>Quiz wyboru</h3>
+          <p>4 odpowiedzi + podpowiedź skojarzenia po błędzie</p>
+        </div>
+        <div class="chevron">›</div>
+      </button>
+
+      <button class="mode-card" onclick="openMode('list')">
+        <div class="mode-icon" style="background: var(--orange);">📖</div>
+        <div class="mode-info">
+          <h3 id="list-title">Lista słówek (0)</h3>
+          <p>Dodaj, edytuj skojarzenia, usuń lub zresetuj postęp</p>
+        </div>
+        <div class="chevron">›</div>
+      </button>
+    </div>
+
+    <!-- REVIEW (SIMPLE SM-2) -->
+    <div id="view-review" class="view">
+      <header>
+        <button class="back-btn" onclick="openMode('home')">‹ Wróć</button>
+        <span style="font-weight: 700;">Powtórka</span>
+        <button class="pill-btn" onclick="speakCurrent()">🔊 Wymowa</button>
+      </header>
+
+      <div class="hint-text" id="rev-status"></div>
+
+      <div class="flashcard" id="rev-card" onclick="toggleReveal()">
+        <div class="card-label" id="rev-label">Dotknij karty, aby zobaczyć tłumaczenie</div>
+        <div class="card-word" id="rev-front">-</div>
+        <button class="pron-btn" id="rev-pron" onclick="event.stopPropagation(); speakCurrent();">🔊 wymowa</button>
+        <div class="card-translation" id="rev-back" style="display: none;">-</div>
+        <div class="assoc-box" id="rev-assoc" style="display: none;"></div>
+        <div class="example-text" id="rev-example" style="display: none;"></div>
+      </div>
+
+      <div class="row-actions">
+        <button class="secondary-btn" onclick="toggleAssocOnly()">💡 Skojarzenie</button>
+        <button class="secondary-btn" onclick="openEditCurrent()">✏️ Edytuj</button>
+      </div>
+
+      <div class="hint-text">Jak dobrze pamiętasz to słówko?</div>
+      <div class="row-actions">
+        <button class="secondary-btn" onclick="moveReview(-1)">‹ Poprzednie słówko</button>
+        <button class="secondary-btn" onclick="moveReview(1)">Następne słówko ›</button>
+      </div>
+      <div class="rating-row">
+        <button class="rate-btn" style="background: var(--red);" onclick="rateCurrent(1)">Powtórz<small id="lbl-1">1 min</small></button>
+        <button class="rate-btn" style="background: var(--orange);" onclick="rateCurrent(2)">Trudne<small id="lbl-2">Wkrótce</small></button>
+        <button class="rate-btn" style="background: var(--blue);" onclick="rateCurrent(3)">Dobrze<small id="lbl-3">1 dzień</small></button>
+        <button class="rate-btn" style="background: var(--green);" onclick="rateCurrent(4)">Łatwe<small id="lbl-4">4 dni</small></button>
+      </div>
+    </div>
+
+    <!-- ASSOCIATIONS (SIMPLE) -->
+    <div id="view-assoc" class="view">
+      <header>
+        <button class="back-btn" onclick="openMode('home')">‹ Wróć</button>
+        <span style="font-weight: 700;">Skojarzenia</span>
+        <button class="pill-btn" onclick="randomAssoc()">Losuj</button>
+      </header>
+
+      <select id="assoc-select" onchange="selectAssoc(this.value)"></select>
+
+      <div class="card" id="assoc-detail" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+      <div class="row-actions">
+        <button class="secondary-btn" onclick="prevAssoc()">‹ Poprzednie</button>
+        <button class="secondary-btn" onclick="nextAssoc()">Następne ›</button>
+      </div>
+      <div class="row-actions">
+        <button class="secondary-btn" onclick="speakAssoc()">🔊 Wymowa</button>
+        <button class="secondary-btn" onclick="editAssoc()">✏️ Zmień skojarzenie</button>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="view-quiz" class="view">
+      <header>
+        <button class="back-btn" onclick="openMode('home')">‹ Wróć</button>
+        <span style="font-weight: 700;">Quiz wyboru</span>
+        <span id="quiz-score" style="font-size: 14px; font-weight: 700;">Wynik: 0</span>
+      </header>
+      <div class="card quiz-word" id="quiz-word">-</div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="assoc-box" id="quiz-assoc" style="display: none;"></div>
+      <div class="row-actions">
+        <button class="secondary-btn" id="quiz-prev" onclick="prevQuiz()" style="display:none;">‹ Poprzednie</button>
+        <button class="primary-btn" id="quiz-next" style="display: none;" onclick="nextQuiz()">Następne słówko ›</button>
+      </div>
+    </div>
+
+    <!-- LIST -->
+    <div id="view-list" class="view">
+      <header>
+        <button class="back-btn" onclick="openMode('home')">‹ Wróć</button>
+        <span style="font-weight: 700;">Lista słówek</span>
+        <button class="danger-btn" onclick="resetProgress()">Reset</button>
+      </header>
+      <div class="card" id="list-container"></div>
+    </div>
+  </div>
+
+  <!-- IMPORT MODAL -->
+  <div class="modal-backdrop" id="import-modal" onclick="if(event.target===this) closeImport()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Dodaj słówka</h3>
+        <button class="back-btn" onclick="closeImport()">Anuluj</button>
+      </div>
+      <div style="font-size: 13px; color: var(--muted);">
+        1 para na linię: <code>apple - jabłko</code><br />
+        Możesz dopisać skojarzenie po kresce: <code>resilient - odporny | sprężyna, która się odbija</code>
+      </div>
+      <textarea id="import-text" rows="7" placeholder="apple - jabłko&#10;resilient - odporny | sprężyna, która się odbija"></textarea>
+      <div id="import-status" class="hint-text" style="min-height:18px;"></div>
+      <button class="primary-btn" onclick="importWords()">Zapisz słówka</button>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-backdrop" id="edit-modal" onclick="if(event.target===this) closeEdit()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edytuj słówko i skojarzenie</h3>
+        <button class="back-btn" onclick="closeEdit()">Zamknij</button>
+      </div>
+      <label style="font-size: 13px; font-weight: 600;">Słówko</label>
+      <input type="text" id="ed-front" />
+      <label style="font-size: 13px; font-weight: 600;">Tłumaczenie</label>
+      <input type="text" id="ed-back" />
+      <label style="font-size: 13px; font-weight: 600;">Wymowa (np. ju-bi-kłi-tes)</label>
+      <input type="text" id="ed-pron" />
+      <label style="font-size: 13px; font-weight: 600;">Zdjęcie / grafika (URL lub wgraj plik)</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="text" id="ed-photo" placeholder="https://... lub puste dla automatycznej grafiki" />
+        <label class="secondary-btn" style="cursor:pointer; white-space:nowrap;">📷 Plik<input type="file" id="ed-photo-file" accept="image/*" style="display:none;" onchange="handlePhotoFile(this)" /></label>
+      </div>
+      <img id="ed-photo-preview" class="assoc-photo" style="display:none;" alt="Podgląd zdjęcia" />
+      <label style="font-size: 13px; font-weight: 600;">Skojarzenie (obraz / dźwięk)</label>
+      <textarea id="ed-assoc" rows="3" placeholder="Napisz krótkie skojarzenie, które łatwo zapamiętasz..."></textarea>
+      <label style="font-size: 13px; font-weight: 600;">Przykład (opcjonalnie)</label>
+      <input type="text" id="ed-example" />
+      <button class="primary-btn" onclick="saveEdit()">Zapisz zmiany</button>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "trener_slowek_simple_v3_empty";
+
+    function makeId() {
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    const SAMPLE_WORDS = []; // Pusta baza startowa — bez przykładowych słówek.
+
+    let cards = loadCards();
+    let revIndex = 0;
+    let revRevealed = false;
+    let revShowAssoc = false;
+    let assocId = cards[0]?.id || null;
+    let editingId = null;
+
+    function loadCards() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return SAMPLE_WORDS;
+    }
+
+    let storageOk = true;
+    function saveCards() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(cards));
+        storageOk = true;
+      } catch (e) {
+        storageOk = false;
+      }
+      renderHome();
+    }
+
+    function getDueCards() {
+      const now = Date.now();
+      return cards.filter(c => c.nextReviewDate <= now).sort((a, b) => a.nextReviewDate - b.nextReviewDate);
+    }
+
+    function getAssocText(card) {
+      if (card.association && card.association.trim()) return card.association.trim();
+      return `Połącz brzmienie „${card.front}” z prostym obrazem oznaczającym: ${card.back}.`;
+    }
+
+    function speakText(text) {
+      if (typeof speechSynthesis === "undefined") return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.9;
+        const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+        const en = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us"))
+          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+        if (en) u.voice = en;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function previewInterval(card, quality) {
+      if (!card) return "";
+      if (quality === 1) return "1 min";
+      let iv = 1;
+      if (card.repetitions === 0) iv = quality === 4 ? 4 : 1;
+      else if (card.repetitions === 1) iv = quality === 2 ? 3 : 6;
+      else {
+        const mult = quality === 2 ? 1.2 : (quality === 4 ? card.easeFactor * 1.3 : card.easeFactor);
+        iv = Math.max(1, Math.round(card.interval * mult));
+      }
+      return iv === 1 ? "1 dzień" : `${iv} dni`;
+    }
+
+    function rateCard(cardId, quality) {
+      const c = cards.find(x => x.id === cardId);
+      if (!c) return;
+      if (quality === 1) {
+        c.repetitions = 0;
+        c.interval = 1;
+        c.nextReviewDate = Date.now() + 60 * 1000;
+      } else {
+        if (c.repetitions === 0) c.interval = quality === 4 ? 4 : 1;
+        else if (c.repetitions === 1) c.interval = quality === 2 ? 3 : 6;
+        else {
+          const mult = quality === 2 ? 1.2 : (quality === 4 ? c.easeFactor * 1.3 : c.easeFactor);
+          c.interval = Math.round(c.interval * mult);
+        }
+        c.repetitions += 1;
+        c.easeFactor = Math.max(1.3, c.easeFactor + (0.1 - (4 - quality) * (0.08 + (4 - quality) * 0.02)));
+        c.nextReviewDate = Date.now() + c.interval * 24 * 60 * 60 * 1000;
+      }
+      saveCards();
+    }
+
+    function renderHome() {
+      const learned = cards.filter(c => c.repetitions >= 2).length;
+      const due = getDueCards().length;
+      const pct = cards.length ? (learned / cards.length) * 100 : 0;
+      document.getElementById("learned-text").textContent = `${learned} / ${cards.length} opanowanych`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+      const dueEl = document.getElementById("due-text");
+      if (due === 0 && cards.length > 0) {
+        dueEl.textContent = "Wszystko na dziś powtórzone!";
+        dueEl.classList.add("done");
+      } else {
+        dueEl.textContent = `${due} do powtórki dzisiaj`;
+        dueEl.classList.remove("done");
+      }
+      document.getElementById("list-title").textContent = `Lista słówek (${cards.length})`;
+    }
+
+    function openMode(mode) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${mode}`).classList.add("active");
+      if (mode === "home") renderHome();
+      if (mode === "review") renderReview();
+      if (mode === "assoc") renderAssoc();
+      if (mode === "quiz") nextQuiz();
+      if (mode === "list") renderList();
+    }
+
+    // REVIEW
+    function getCurrentRevCard() {
+      const due = getDueCards();
+      const pool = due.length ? due : cards;
+      if (!pool.length) return null;
+      return pool[revIndex % pool.length];
+    }
+
+    function renderReview() {
+      const dueCount = getDueCards().length;
+      document.getElementById("rev-status").textContent = dueCount > 0
+        ? `Do powtórki: ${dueCount}`
+        : "Wszystko na dziś powtórzone! Tryb swobodny.";
+
+      revRevealed = false;
+      revShowAssoc = false;
+      const card = getCurrentRevCard();
+      const box = document.getElementById("rev-card");
+      box.classList.remove("revealed");
+
+      if (!card) {
+        document.getElementById("rev-front").textContent = "Brak słówek";
+        document.getElementById("rev-back").style.display = "none";
+        document.getElementById("rev-assoc").style.display = "none";
+        document.getElementById("rev-example").style.display = "none";
+        return;
+      }
+
+      document.getElementById("rev-label").textContent = "Dotknij karty, aby zobaczyć tłumaczenie";
+      document.getElementById("rev-front").textContent = card.front;
+      document.getElementById("rev-pron").textContent = card.pronunciation ? `🔊 ${card.pronunciation}` : "🔊 odsłuchaj wymowę";
+      document.getElementById("rev-back").textContent = card.back;
+      document.getElementById("rev-back").style.display = "none";
+      document.getElementById("rev-assoc").innerHTML = `${renderPhotoHtml(card)}<div class="assoc-text">${escapeHtml(getAssocText(card))}</div>`;
+      document.getElementById("rev-assoc").style.display = "none";
+      document.getElementById("rev-example").textContent = card.example ? `"${card.example}"` : "";
+      document.getElementById("rev-example").style.display = "none";
+      loadInternetPhotos(box);
+
+      document.getElementById("lbl-1").textContent = previewInterval(card, 1);
+      document.getElementById("lbl-2").textContent = previewInterval(card, 2);
+      document.getElementById("lbl-3").textContent = previewInterval(card, 3);
+      document.getElementById("lbl-4").textContent = previewInterval(card, 4);
+    }
+
+    function moveReview(direction) {
+      const due = getDueCards();
+      const pool = due.length ? due : cards;
+      if (!pool.length) return;
+      revIndex = (revIndex + direction + pool.length) % pool.length;
+      renderReview();
+    }
+
+    function toggleReveal() {
+      const card = getCurrentRevCard();
+      if (!card) return;
+      revRevealed = !revRevealed;
+      document.getElementById("rev-card").classList.toggle("revealed", revRevealed);
+      document.getElementById("rev-label").textContent = revRevealed ? "Tłumaczenie" : "Dotknij karty, aby zobaczyć tłumaczenie";
+      document.getElementById("rev-back").style.display = revRevealed ? "block" : "none";
+      document.getElementById("rev-assoc").style.display = (revRevealed || revShowAssoc) ? "block" : "none";
+      document.getElementById("rev-example").style.display = (revRevealed && card.example) ? "block" : "none";
+    }
+
+    function toggleAssocOnly() {
+      revShowAssoc = !revShowAssoc;
+      document.getElementById("rev-assoc").style.display = (revRevealed || revShowAssoc) ? "block" : "none";
+    }
+
+    function speakCurrent() {
+      const card = getCurrentRevCard();
+      if (card) speakText(card.front);
+    }
+
+    function openEditCurrent() {
+      const card = getCurrentRevCard();
+      if (card) openEdit(card.id);
+    }
+
+    function rateCurrent(q) {
+      const card = getCurrentRevCard();
+      if (!card) return;
+      rateCard(card.id, q);
+      if (getDueCards().length === 0) revIndex = (revIndex + 1) % Math.max(1, cards.length);
+      else revIndex = 0;
+      renderReview();
+    }
+
+    // ASSOCIATIONS
+    function renderAssoc() {
+      const sel = document.getElementById("assoc-select");
+      const box = document.getElementById("assoc-detail");
+      if (!cards.length) {
+        sel.innerHTML = "";
+        box.innerHTML = `<div class="hint-text">Brak słówek. Dodaj je przez ⊕ na ekranie głównym.</div>`;
+        return;
+      }
+      if (!cards.some(c => c.id === assocId)) assocId = cards[0].id;
+      sel.innerHTML = cards.map(c => `<option value="${c.id}" ${c.id === assocId ? "selected" : ""}>${escapeHtml(c.front)} — ${escapeHtml(c.back)}</option>`).join("");
+      const card = cards.find(c => c.id === assocId) || cards[0];
+      box.innerHTML = `
+        <div style="text-align:center;">
+          <div class="card-word">${escapeHtml(card.front)}</div>
+          <div class="card-translation" style="margin-top:4px;">${escapeHtml(card.back)}</div>
+          ${card.pronunciation ? `<div style="margin-top:6px; font-size:13px; color:var(--blue); font-weight:600;">🔊 ${escapeHtml(card.pronunciation)}</div>` : ""}
+        </div>
+        ${renderPhotoHtml(card)}
+        <div class="assoc-box">${escapeHtml(getAssocText(card))}</div>
+        ${card.example ? `<div class="example-text" style="text-align:center;">"${escapeHtml(card.example)}"</div>` : ""}
+      `;
+      loadInternetPhotos(box);
+    }
+
+    function selectAssoc(id) { assocId = id; renderAssoc(); }
+    function prevAssoc() {
+      if (!cards.length) return;
+      const i = Math.max(0, cards.findIndex(c => c.id === assocId));
+      assocId = cards[(i - 1 + cards.length) % cards.length].id;
+      renderAssoc();
+    }
+    function nextAssoc() {
+      if (!cards.length) return;
+      const i = Math.max(0, cards.findIndex(c => c.id === assocId));
+      assocId = cards[(i + 1) % cards.length].id;
+      renderAssoc();
+    }
+    function randomAssoc() {
+      if (!cards.length) return;
+      assocId = cards[Math.floor(Math.random() * cards.length)].id;
+      renderAssoc();
+    }
+    function speakAssoc() {
+      const c = cards.find(x => x.id === assocId);
+      if (c) speakText(c.front);
+    }
+    function editAssoc() {
+      if (assocId) openEdit(assocId);
+    }
+
+    // LIST
+    function renderList() {
+      const el = document.getElementById("list-container");
+      if (!cards.length) {
+        el.innerHTML = `<div class="hint-text">Brak słówek. Kliknij ⊕ na ekranie głównym.</div>`;
+        return;
+      }
+      el.innerHTML = cards.map(c => `
+        <div class="word-item">
+          <div>
+            <strong>${escapeHtml(c.front)}</strong>
+            <span>${escapeHtml(c.back)}${c.pronunciation ? ` · ${escapeHtml(c.pronunciation)}` : ""}</span>
+            ${c.association ? `<small>💡 ${escapeHtml(c.association)}</small>` : ""}
+          </div>
+          <div class="item-actions">
+            <button class="edit-btn" onclick="openEdit('${c.id}')">Edytuj</button>
+            <button class="del-btn" onclick="deleteWord('${c.id}')">Usuń</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function deleteWord(id) {
+      cards = cards.filter(c => c.id !== id);
+      saveCards();
+      renderList();
+    }
+
+    function resetProgress() {
+      if (!confirm("Zresetować postęp nauki?")) return;
+      cards.forEach(c => {
+        c.repetitions = 0;
+        c.interval = 1;
+        c.easeFactor = 2.5;
+        c.nextReviewDate = Date.now();
+      });
+      saveCards();
+      renderList();
+    }
+
+    // EDIT MODAL
+    function openEdit(id) {
+      const c = cards.find(x => x.id === id);
+      if (!c) return;
+      editingId = id;
+      document.getElementById("ed-front").value = c.front || "";
+      document.getElementById("ed-back").value = c.back || "";
+      document.getElementById("ed-pron").value = c.pronunciation || "";
+      document.getElementById("ed-photo").value = c.photo || "";
+      const prev = document.getElementById("ed-photo-preview");
+      if (c.photo) { prev.src = c.photo; prev.style.display = "block"; } else { prev.style.display = "none"; }
+      document.getElementById("ed-assoc").value = c.association || "";
+      document.getElementById("ed-example").value = c.example || "";
+      document.getElementById("edit-modal").classList.add("open");
+    }
+
+    function closeEdit() {
+      document.getElementById("edit-modal").classList.remove("open");
+      editingId = null;
+    }
+
+    function saveEdit() {
+      const c = cards.find(x => x.id === editingId);
+      if (!c) return;
+      const f = document.getElementById("ed-front").value.trim();
+      const b = document.getElementById("ed-back").value.trim();
+      if (!f || !b) return;
+      c.front = f;
+      c.back = b;
+      c.pronunciation = document.getElementById("ed-pron").value.trim();
+      c.photo = document.getElementById("ed-photo").value.trim();
+      c.association = document.getElementById("ed-assoc").value.trim();
+      c.example = document.getElementById("ed-example").value.trim();
+      saveCards();
+      closeEdit();
+      if (document.getElementById("view-review").classList.contains("active")) renderReview();
+      if (document.getElementById("view-assoc").classList.contains("active")) renderAssoc();
+      if (document.getElementById("view-list").classList.contains("active")) renderList();
+    }
+
+    // IMPORT
+    function openImport() { document.getElementById("import-modal").classList.add("open"); }
+    function closeImport() { document.getElementById("import-modal").classList.remove("open"); }
+
+    function parseLine(rawLine) {
+      let line = rawLine.trim();
+      if (!line) return null;
+      let association = "";
+      if (line.includes("|")) {
+        const parts = line.split("|");
+        line = parts[0].trim();
+        association = parts.slice(1).join(" | ").trim();
+      }
+      const seps = [" — ", " – ", " - ", "\t", " = ", " : ", "-", "=", ":"];
+      for (const sep of seps) {
+        const idx = line.indexOf(sep);
+        if (idx > 0) {
+          const front = line.slice(0, idx).trim();
+          const back = line.slice(idx + sep.length).trim();
+          if (front && back) return { front, back, association };
+        }
+      }
+      return null;
+    }
+
+    function importWords() {
+      const lines = document.getElementById("import-text").value.split(/\r?\n/);
+let added = 0;
+      for (const line of lines) {
+        const p = parseLine(line);
+        if (p) {
+          cards.push({
+            id: makeId(),
+            front: p.front,
+            back: p.back,
+            pronunciation: "",
+            association: p.association,
+            example: "",
+            repetitions: 0,
+            interval: 1,
+            easeFactor: 2.5,
+            nextReviewDate: Date.now()
+          });
+          added++;
+        }
+      }
+      if (added > 0) {
+        saveCards();
+        document.getElementById("import-text").value = "";
+        closeImport();
+      } else {
+        alert("Nie rozpoznano słówek. Użyj np.: apple - jabłko");
+      }
+    }
+
+
+    // QUIZ — nawigacja po pytaniach bez powrotu do menu
+    let quizScore = 0;
+    let quizAnswered = false;
+    let currentQuizCard = null;
+    let quizHistory = [];
+    let quizHistoryIndex = -1;
+
+    function nextQuiz() {
+      if (cards.length < 4) {
+        document.getElementById("quiz-word").textContent = "Dodaj min. 4 słówka";
+        document.getElementById("quiz-options").innerHTML = "";
+        document.getElementById("quiz-next").style.display = "none";
+        return;
+      }
+      if (quizHistoryIndex < quizHistory.length - 1) {
+        quizHistoryIndex++;
+        renderQuizQuestion();
+        return;
+      }
+      currentQuizCard = cards[Math.floor(Math.random() * cards.length)];
+      quizHistory.push(currentQuizCard.id);
+      quizHistoryIndex = quizHistory.length - 1;
+      renderQuizQuestion();
+    }
+
+    function prevQuiz() {
+      if (quizHistoryIndex <= 0) return;
+      quizHistoryIndex--;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const id = quizHistory[quizHistoryIndex];
+      currentQuizCard = cards.find(c => c.id === id);
+      if (!currentQuizCard) { nextQuiz(); return; }
+      document.getElementById("quiz-next").style.display = "none";
+      document.getElementById("quiz-prev").style.display = quizHistoryIndex > 0 ? "inline-block" : "none";
+      document.getElementById("quiz-assoc").style.display = "none";
+      document.getElementById("quiz-score").textContent = `Wynik: ${quizScore}`;
+      const opts = document.getElementById("quiz-options");
+      opts.innerHTML = "";
+      document.getElementById("quiz-word").textContent = currentQuizCard.front;
+      const others = cards.filter(c => c.id !== currentQuizCard.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const choices = [currentQuizCard.back, ...others.map(o => o.back)].sort(() => Math.random() - 0.5);
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-opt";
+        btn.textContent = choice;
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          opts.querySelectorAll(".quiz-opt").forEach(b => {
+            if (b.textContent === currentQuizCard.back) b.classList.add("correct");
+            else if (b === btn) b.classList.add("wrong");
+          });
+          if (choice === currentQuizCard.back) {
+            quizScore += 1;
+            rateCard(currentQuizCard.id, 3);
+          } else {
+            rateCard(currentQuizCard.id, 1);
+            const box = document.getElementById("quiz-assoc");
+            box.innerHTML = `${renderPhotoHtml(currentQuizCard)}<div class="assoc-text">${escapeHtml(getAssocText(currentQuizCard))}</div>`;
+            box.style.display = "block";
+            loadInternetPhotos(box);
+          }
+          document.getElementById("quiz-score").textContent = `Wynik: ${quizScore}`;
+          document.getElementById("quiz-next").style.display = "block";
+        };
+        opts.appendChild(btn);
+      });
+    }
+
+    const WORD_THEMES = {
+      ubiquitous: { c1: "#214e5f", c2: "#40916c", icon: "📱", tag: "wszędzie naraz" },
+      resilient:  { c1: "#2d6a4f", c2: "#d99b26", icon: "🪨", tag: "nie do złamania" },
+      ephemeral:  { c1: "#5b627f", c2: "#74c69d", icon: "🫧", tag: "ulotna chwila" },
+      pragmatic:  { c1: "#2f6f8f", c2: "#c96f32", icon: "🔧", tag: "konkret i działanie" },
+      mountain:   { c1: "#1d3c34", c2: "#2f6f8f", icon: "⛰️", tag: "szczyt" }
+    };
+
+    function makeAutoPhotoDataUrl(card) {
+      const key = (card.front || "").trim().toLowerCase();
+      const theme = WORD_THEMES[key] || { c1: "#214e5f", c2: "#2d6a4f", icon: "💡", tag: "skojarzenie" };
+      const title = escapeHtml((card.front || "").slice(0, 22));
+      const sub = escapeHtml((card.back || "").slice(0, 28));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260" viewBox="0 0 600 260">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${theme.c1}"/>
+            <stop offset="100%" stop-color="${theme.c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="600" height="260" rx="20" fill="url(#g)"/>
+        <polygon points="0,260 130,135 250,260" fill="rgba(255,255,255,0.12)"/>
+        <polygon points="220,260 390,95 540,260" fill="rgba(15,27,25,0.22)"/>
+        <circle cx="505" cy="65" r="38" fill="rgba(255,255,255,0.14)"/>
+        <text x="34" y="86" font-size="52">${theme.icon}</text>
+        <text x="104" y="76" fill="#ffffff" font-family="system-ui,sans-serif" font-size="30" font-weight="800">${title}</text>
+        <text x="104" y="112" fill="rgba(255,255,255,0.88)" font-family="system-ui,sans-serif" font-size="20">${sub}</text>
+        <rect x="34" y="196" rx="12" width="220" height="34" fill="rgba(0,0,0,0.28)"/>
+        <text x="48" y="219" fill="#eef7f3" font-family="system-ui,sans-serif" font-size="15" font-weight="700">${escapeHtml(theme.tag)}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function getPhotoSrc(card) {
+      if (card.photo && card.photo.trim()) return card.photo.trim();
+      return makeAutoPhotoDataUrl(card);
+    }
+
+    function renderPhotoHtml(card) {
+      const fallback = makeAutoPhotoDataUrl(card);
+      const src = card.photo && card.photo.trim() ? card.photo.trim() : (card.photoAuto || fallback);
+      const needsLookup = !(card.photo && card.photo.trim()) && !card.photoAuto;
+      return `<div class="assoc-photo-wrap">
+        <img class="assoc-photo" src="${escapeHtml(src)}" alt="${escapeHtml(card.back || card.front)}" data-word="${needsLookup ? escapeHtml(card.front) : ""}" data-meaning="${needsLookup ? escapeHtml(card.back || "") : ""}" data-fallback="${escapeHtml(fallback)}" />
+      </div>`;
+    }
+
+    // Szukaj zdjęć przedstawiających znaczenie słowa, a nie dowolnych plików,
+    // których nazwa tylko luźno pasuje do zapytania.
+    const photoLookupCache = new Map();
+    function photoTitleScore(title, words) {
+      const normalized = String(title || "").toLowerCase().replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[^a-z0-9]+/g, " ");
+      const tokens = words.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
+      if (!tokens.length) return 0;
+      let score = 0;
+      for (const token of tokens) if (normalized.includes(token)) score += token.length >= 6 ? 3 : 2;
+      if (normalized.includes(words.toLowerCase().trim())) score += 5;
+      if (/\b(icon|logo|flag|map|diagram|chart|symbol|illustration|drawing|clipart)\b/i.test(normalized)) score -= 5;
+      if (/\b(specimen|microscope|screenshot|book|page)\b/i.test(normalized)) score -= 3;
+      return score;
+    }
+
+    async function searchCommonsPhoto(query, relevanceText) {
+      if (!query) return null;
+      const url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+        encodeURIComponent("filetype:bitmap " + query) +
+        "&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*";
+      const response = await fetch(url, { mode: "cors" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      const pages = Object.values(data.query?.pages || {}).filter(p => p.imageinfo && p.imageinfo[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url));
+      pages.sort((a, b) => photoTitleScore(b.title, relevanceText) - photoTitleScore(a.title, relevanceText));
+      const best = pages[0];
+      return best && photoTitleScore(best.title, relevanceText) >= 2 ? (best.imageinfo[0].thumburl || best.imageinfo[0].url) : null;
+    }
+
+    async function findInternetPhoto(word, meaning) {
+      const query = String(word || "").trim();
+      const key = (query + "|" + String(meaning || "").trim()).toLowerCase();
+      if (!query) return null;
+      if (photoLookupCache.has(key)) return photoLookupCache.get(key);
+      try {
+        // Angielskie hasło jest zwykle lepszym kluczem dla Commons; tłumaczenie
+        // pomaga ocenić trafność wyniku i jest zapytaniem zapasowym.
+        let result = await searchCommonsPhoto(query, query);
+        if (!result && meaning && meaning.trim()) result = await searchCommonsPhoto(meaning.trim(), meaning.trim());
+        photoLookupCache.set(key, result);
+        return result;
+      } catch (error) {
+        console.warn("Nie udało się pobrać pasującego zdjęcia:", error);
+        photoLookupCache.set(key, null);
+        return null;
+      }
+    }
+
+    function loadInternetPhotos(root = document) {
+      root.querySelectorAll("img.assoc-photo[data-word]").forEach(async img => {
+        const word = img.dataset.word;
+        if (!word || img.dataset.loading === "1") return;
+        img.dataset.loading = "1";
+        const remote = await findInternetPhoto(word, img.dataset.meaning || "");
+        if (!img.isConnected) return;
+        if (remote) {
+          img.src = remote;
+          img.dataset.word = "";
+          img.onerror = () => { img.onerror = null; img.src = img.dataset.fallback; };
+        } else {
+          img.dataset.word = "";
+        }
+      });
+    }
+
+    function handlePhotoFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || "");
+        document.getElementById("ed-photo").value = dataUrl;
+        const prev = document.getElementById("ed-photo-preview");
+        prev.src = dataUrl;
+        prev.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    renderHome();
+  </script>
+</body>
+</html>
